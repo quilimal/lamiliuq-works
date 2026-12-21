@@ -492,55 +492,6 @@
     justify-content: center;
   }
 
-  /* ── PLUS PLAN ── */
-  .plus-section {
-    background: linear-gradient(140deg, #e8f4ff 0%, #dbeeff 60%, #eef6ff 100%);
-    padding: 72px 28px;
-    border-top: 3px solid var(--blue);
-  }
-  .plus-badge {
-    display: inline-block;
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    color: var(--white);
-    background: var(--blue);
-    padding: 5px 14px;
-    border-radius: 20px;
-    margin-bottom: 18px;
-    text-transform: uppercase;
-    box-shadow: 0 3px 12px rgba(46,111,217,0.3);
-  }
-  .plus-title {
-    font-family: var(--serif);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 28px;
-    line-height: 1.7;
-  }
-  .plus-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .plus-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    font-size: 0.86rem;
-    font-weight: 300;
-    color: #1e3a5f;
-    line-height: 1.8;
-    padding: 15px 18px;
-    background: var(--white);
-    border: 1px solid rgba(46,111,217,0.15);
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(46,111,217,0.07);
-  }
-  .plus-star {
-    color: var(--blue);
-    font-size: 0.85rem;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
   /* ── MANUAL LINK ── */
   .manual-section {
     background: var(--white);
@@ -590,6 +541,14 @@
     transform: translateY(-2px);
   }
   .manual-btn svg { width: 20px; height: 20px; }
+
+  .specs-note {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--gray);
+    line-height: 1.8;
+    margin: -6px 0 14px;
+  }
 
   /* ── PRICING ── */
   .pricing-section {
@@ -679,11 +638,19 @@
     color: var(--gray-light);
     font-size: 0.8rem;
   }
+  .pricing-card-note {
+    font-size: 0.76rem;
+    font-weight: 300;
+    color: var(--gray);
+    line-height: 1.8;
+    margin-top: 16px;
+  }
   .pricing-note {
     font-size: 0.75rem;
     font-weight: 300;
     color: var(--gray);
   }
+  .pricing-note + .pricing-note { margin-top: 6px; }
 
   /* ── DESKTOP ── */
   @media (min-width: 768px) {
@@ -804,7 +771,7 @@
       PCを開かなくても、思い出したときにすぐ入力できます。<br>
       小さいアプリですが、個人事業主に必要なものはぎっしり詰まっています。
     </p>
-    <a href="https://apps.apple.com/jp/app/%E3%83%9E%E3%83%AB%E3%82%BB%E3%82%A4%E4%BC%9A%E8%A8%88/id6762589691" class="hero-cta">
+    <a href="https://apps.apple.com/jp/app/%E3%82%B9%E3%83%9E%E3%83%9B%E3%81%A7%E6%AF%8E%E6%97%A5%E3%81%A4%E3%81%91%E3%82%8B%E5%B8%B3%E7%B0%BF-%E3%83%9E%E3%83%AB%E3%82%BB%E3%82%A4%E4%BC%9A%E8%A8%88/id6762589691" class="hero-cta">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
       App Store でダウンロード
     </a>
@@ -847,7 +814,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
       </div>
       <h2 class="feature-title">帳簿は<em>すぐに共有</em>できます。</h2>
-      <p class="feature-body">CSV・PDFを出力して、そのままLINEやメールで送信可能。税理士さんとのやりとりもスムーズです。</p>
+      <p class="feature-body">CSV・PDFを出力して、そのままLINEやメールで送信可能。税理士さんとのやりとりもスムーズです。（有料プランの機能です）</p>
     </div>
 
   </div>
@@ -868,12 +835,33 @@
       <li><span class="specs-check">✓</span>決算書：損益計算書・貸借対照表</li>
       <li><span class="specs-check">✓</span>固定資産台帳は「車両運搬具、備品」に絞っています</li>
       <li><span class="specs-check">✓</span>減価償却：定額法・200%定率法・転用時の計算（旧定額法）に対応</li>
-      <li><span class="specs-check">✓</span>決算は年度終わりに自動計算。家事按分も減価償却もぜんぶアプリにお任せ！</li>
+      <li><span class="specs-check">✓</span>決算は年度終わりに自動計算。家事按分も減価償却もぜんぶアプリにお任せ！（有料プラン）</li>
+    </ul>
+  </div>
+
+  <div class="specs-group">
+    <h2 class="specs-group-title">消費税にも、ちゃんと対応しています</h2>
+    <ul class="specs-list">
+      <li><span class="specs-check">✓</span>消費税の計算に対応。本則計算・簡易計算・時限特例（2割・3割特例）まで。計算方法は積み上げ計算のみです</li>
+      <li><span class="specs-check">✓</span>インボイス制度の経過措置（インボイスなしの仕入の控除割合）に対応</li>
+      <li><span class="specs-check">✓</span>飲食料品の軽減税率1%（2027年4月〜2029年3月）に対応しています（令和8年12月14日成立の消費減税関連法）</li>
+      <li><span class="specs-check">✓</span>消費税申告ヘルパーで、申告書に転記しやすい内訳を表示</li>
+      <li><span class="specs-check">✓</span>複数口座の管理ができます</li>
+    </ul>
+  </div>
+
+  <div class="specs-group">
+    <h2 class="specs-group-title">記録の信頼性を意識した機能</h2>
+    <ul class="specs-list">
+      <li><span class="specs-check">✓</span>優良な電子帳簿の要件を意識した設計（訂正・削除履歴の確保など）</li>
+      <li><span class="specs-check">✓</span>仕訳の更新ログ（削除・編集・再決算による無効化の履歴を一覧で確認）</li>
+      <li><span class="specs-check">✓</span>バックアップに第三者機関（タイムスタンプ局）の時刻証明を付与</li>
     </ul>
   </div>
 
   <div class="specs-group">
     <h2 class="specs-group-title">出力機能も、そこそこいい感じです</h2>
+    <p class="specs-note">CSV・PDFの出力は有料プランの機能です。バックアップ（JSON）は無料でも使えます。</p>
     <ul class="specs-list">
       <li><span class="specs-check">✓</span>汎用CSVは仕訳帳と固定資産台帳、どちらも出力できます</li>
       <li><span class="specs-check">✓</span>総勘定元帳・決算書はPDFで保存。読みやすさもバッチリです</li>
@@ -886,18 +874,12 @@
     <ul class="specs-list">
       <li><span class="specs-check">✓</span>メイン画面の下部に、今月の収支の目安を表示</li>
       <li><span class="specs-check">✓</span>カレンダーにミニ日記帳がついています</li>
+      <li><span class="specs-check">✓</span>仕訳の検索（取引日・金額・得意先・摘要）</li>
+      <li><span class="specs-check">✓</span>各帳簿に消費税率のバッジを表示</li>
+      <li><span class="specs-check">✓</span>2027年度の青色申告特別控除（優良な電子帳簿特別控除75万円）の表示に対応</li>
+      <li><span class="specs-check">✓</span>スキン機能（画面の背景を好きな画像に）</li>
     </ul>
   </div>
-</section>
-
-<!-- PLUS PLAN -->
-<section class="plus-section">
-  <span class="plus-badge">Plus Plan</span>
-  <h2 class="plus-title">上位プラン「マルセイ会計ぷらす」では<br>できることが広がります</h2>
-  <ul class="plus-list">
-    <li><span class="plus-star">✦</span>消費税の計算に対応。本則計算・簡易計算・時限特例まで。計算方法は積み上げ計算のみです</li>
-    <li><span class="plus-star">✦</span>複数口座の管理ができます</li>
-  </ul>
 </section>
 
 <!-- HONESTY -->
@@ -907,7 +889,7 @@
   <ul class="honesty-list">
     <li>法人には対応していません。</li>
     <li>e-Taxにそのまま送れるCSVは作成できません。</li>
-    <li>電子帳簿保存法には、現在対応していません。</li>
+    <li>優良な電子帳簿の要件を意識して設計していますが、要件を満たすことや、届出・保存の運用を保証するものではありません。</li>
     <li>ひとりで開発しているため、すぐに対応できないこともあります。</li>
   </ul>
   <p class="honesty-closing">
@@ -922,27 +904,30 @@
   <div class="pricing-cards">
 
     <div class="pricing-card">
-      <p class="pricing-plan-label">免税事業者はこちら：スタンダード</p>
-      <p class="pricing-amount">¥2,900<span>/年</span></p>
-      <p class="pricing-trial">14日間無料トライアル付き</p>
+      <p class="pricing-plan-label">無料版（体験版）</p>
+      <p class="pricing-amount">¥0</p>
+      <p class="pricing-trial">学習・お試し用</p>
       <ul class="pricing-features">
-        <li>複式簿記・全帳簿出力</li>
-        <li>固定資産台帳・減価償却</li>
-        <li>CSV・PDF・JSONエクスポート</li>
+        <li>仕訳・固定資産の入力と閲覧</li>
+        <li>消費税の設定と申告ヘルパー</li>
+        <li>複数口座の管理</li>
+        <li>バックアップ・復元（JSON）</li>
       </ul>
+      <p class="pricing-card-note">※ 決算処理とPDF/CSV出力は使えません。決算は次の年度へ進む操作でもあるため、続けてお使いいただくには有料プランが必要です。</p>
     </div>
 
     <div class="pricing-card pricing-card--plus">
-      <p class="pricing-plan-label">課税事業者のための：マルセイ会計ぷらす</p>
+      <p class="pricing-plan-label">有料プラン（マルセイ会計）</p>
       <p class="pricing-amount">¥3,900<span>/年</span></p>
-      <p class="pricing-trial">スタンダードの全機能＋</p>
+      <p class="pricing-trial">無料版の全機能＋</p>
       <ul class="pricing-features">
-        <li>消費税計算（本則・簡易・時限特例）</li>
-        <li>複数口座の管理</li>
+        <li>決算処理（年度の締めと次年度への移行）</li>
+        <li>PDF・CSV出力（総勘定元帳・決算書類・仕訳帳・固定資産台帳）</li>
       </ul>
     </div>
 
   </div>
+  <p class="pricing-note">※ 以前のプラン「マルセイ会計ぷらす」をご利用中の方は、引き続きすべての機能をお使いいただけます。</p>
   <p class="pricing-note">※ 決済・管理・解約はすべてApp Storeの規則に従います。</p>
 </section>
 
@@ -960,8 +945,8 @@
 <!-- CTA -->
 <section class="cta-section">
   <h2>ポケットに、帳簿を。</h2>
-  <p>無料でお試しいただけます。</p>
-  <a href="#" class="cta-btn">
+  <p>無料ではじめられます。決算と書類出力は有料プランです。</p>
+  <a href="https://apps.apple.com/jp/app/%E3%82%B9%E3%83%9E%E3%83%9B%E3%81%A7%E6%AF%8E%E6%97%A5%E3%81%A4%E3%81%91%E3%82%8B%E5%B8%B3%E7%B0%BF-%E3%83%9E%E3%83%AB%E3%82%BB%E3%82%A4%E4%BC%9A%E8%A8%88/id6762589691" class="cta-btn">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
     App Store でダウンロード
   </a>

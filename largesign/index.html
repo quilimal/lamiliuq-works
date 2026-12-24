@@ -304,6 +304,22 @@
   .chip-orange { background: #ff9500; }
   .chip-green  { background: #80b800; }
 
+  /* ── ドでか文字：分割の並べ方の表 ── */
+  .layout-table-wrap { overflow-x: auto; margin-top: 10px; }
+  .layout-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .layout-table th, .layout-table td {
+    border: 1px solid var(--rule);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .layout-table th { background: var(--bg); font-weight: 700; }
+
   /* ── FAQ ── */
   .faq { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
   .faq-item {
@@ -461,8 +477,8 @@
   <section class="section" id="orientation-ja">
     <div class="container">
       <h2>用紙の向きと文字の組み</h2>
-      <p style="margin-bottom:12px;">でか文字モードでは、設定のフォントの下で「用紙の向き」と「文字の組み」を選べます。</p>
-      <div class="tip"><strong>用紙の向き</strong>：縦向き（A4縦）／横向き（A4横）から選びます。</div>
+      <p style="margin-bottom:12px;">でか文字モード・ドでか文字モードでは、設定のフォントの下で「用紙の向き」と「文字の組み」を選べます。</p>
+      <div class="tip"><strong>用紙の向き</strong>：縦向き（A4縦）／横向き（A4横）から選びます。ドでか文字モードでは、仕上がりのポスターの向きになります。</div>
       <div class="tip"><strong>文字の組み</strong>：横書き／縦書きから選びます。縦書きにすると、縦書きの貼り紙を作れます。</div>
 
       <h3>縦書きのルール</h3>
@@ -482,7 +498,7 @@
       <div class="tip"><span class="chip chip-orange">税込円</span>「税込」を上に小さく、「円」を下に大きく組んだ1文字です。<strong>日本語のみ</strong>で使えます。</div>
       <div class="tip"><span class="chip chip-green">税抜円</span>「税抜」を上に小さく、「円」を下に大きく組んだ1文字です。<strong>日本語のみ</strong>で使えます。</div>
       <div class="tip"><span class="chip chip-orange">AM</span><span class="chip chip-green">PM</span>「A」「M」（「P」「M」）を上下に重ねた1文字です。全言語で使えます。縦書きでは、2文字を横に並べて表示します。</div>
-      <div class="tip">入力欄では、税込円・AMがオレンジ、税抜円・PMが黄緑で表示されます。この色の違いは印刷には反映されません。合字は1文字として数えます。でか文字モード・ぺらイチモードの両方で使えます。</div>
+      <div class="tip">入力欄では、税込円・AMがオレンジ、税抜円・PMが黄緑で表示されます。この色の違いは印刷には反映されません。合字は1文字として数えます。でか文字モード・ぺらイチモード・ドでか文字モードのすべてで使えます。</div>
     </div>
   </section>
 
@@ -506,10 +522,20 @@
     <div class="container">
       <h2>ドでか文字モード</h2>
       <p style="margin-bottom:12px;">1文字を複数枚のA4に分割して印刷し、貼り合わせて巨大な文字ポスターにするモードです。</p>
-      <div class="tip"><strong>分割枚数</strong>：×2・×4・×8から選びます。×2はA4横向き2枚（上下に並べる）、×4はA4縦向き4枚（2×2）、×8はA4横向き8枚（縦4×横2）です。</div>
-      <div class="tip">1文字につき、選んだ枚数ぶんのページができます。「受付」を×4で作ると、4枚×2文字＝8ページです。</div>
-      <div class="tip"><strong>囲み枠</strong>（PRO）は、貼り合わせたときに外周に1本の枠が現れるよう、外側の辺にだけ描かれます。</div>
-      <div class="tip">文字の組みは<strong>横書きのみ</strong>です（縦書きは非対応）。用紙の向きは、分割枚数に応じて自動で決まります。文字色・背景色・白抜き・もっと大きくも、でか文字モードと同じように使えます。</div>
+      <div class="tip"><strong>分割枚数</strong>：×2・×4・×8から選びます。仕上がりは、×2＝A3、×4＝A2、×8＝A1サイズ相当のポスターです。</div>
+      <div class="tip"><strong>用紙の向き</strong>：縦向き（縦長のポスター）／横向き（横長のポスター）から選びます。設定のフォントの下で切り替えます。A4の並べ方は、次の表のとおりです。
+        <div class="layout-table-wrap"><table class="layout-table">
+          <tr><th>分割枚数</th><th>仕上がり</th><th>縦向き（縦長）</th><th>横向き（横長）</th></tr>
+          <tr><td>×2</td><td>A3相当</td><td>横向きA4を縦に2枚</td><td>縦向きA4を横に2枚</td></tr>
+          <tr><td>×4</td><td>A2相当</td><td>縦向きA4を2×2</td><td>横向きA4を2×2</td></tr>
+          <tr><td>×8</td><td>A1相当</td><td>横向きA4を縦4×横2</td><td>縦向きA4を縦2×横4</td></tr>
+        </table></div>
+      </div>
+      <div class="tip">1文字につき、選んだ枚数ぶんのページができます。「受付」を×4で作ると、4枚×2文字＝8ページです。複数の文字は、横書きでは左から右へ、縦書きでは上から下へ貼り合わせます。</div>
+      <div class="tip"><strong>文字の組み</strong>：横書き／縦書きから選びます。縦書きのルールは、でか文字モードと同じです（縦書きの字形、括弧類と「－」「＝」「＜」「＞」は90°回転、半角数字は横向きのまま）。</div>
+      <div class="tip"><strong>合字</strong>（税込円・税抜円・AM・PM）も使えます。縦書きのAM・PMは、2文字を横に並べて表示します。</div>
+      <div class="tip"><strong>囲み枠</strong>（PRO）は、すべての文字を貼り合わせた全体を、1本の枠で囲みます。外側の辺にだけ描かれるので、文字と文字の境目には枠が出ません。</div>
+      <div class="tip">文字色・背景色・白抜き・もっと大きく（用紙の向きに合わせて、縦向きは縦、横向きは横に45%）も、でか文字モードと同じように使えます。</div>
     </div>
   </section>
 
@@ -682,8 +708,8 @@
   <section class="section" id="orientation-zh-hans">
     <div class="container">
       <h2>纸张方向与排版方向</h2>
-      <p style="margin-bottom:12px;">在「大字」模式下，可在设置的字体下方选择「纸张方向」和「排版方向」。</p>
-      <div class="tip"><strong>纸张方向</strong>：可选纵向（A4竖放）或横向（A4横放）。</div>
+      <p style="margin-bottom:12px;">在「大字」模式和「超大字」模式下，可在设置的字体下方选择「纸张方向」和「排版方向」。</p>
+      <div class="tip"><strong>纸张方向</strong>：可选纵向（A4竖放）或横向（A4横放）。在「超大字」模式下，则为成品海报的方向。</div>
       <div class="tip"><strong>排版方向</strong>：可选横排或竖排。选择竖排后，可以制作竖排的告示。</div>
 
       <h3>竖排规则</h3>
@@ -701,7 +727,7 @@
       <h2>连字（AM・PM）</h2>
       <p style="margin-bottom:12px;">将常用于营业时间的词合成为1个字符。点击设置中的「连字」按钮，即可在输入框的光标处插入。</p>
       <div class="tip"><span class="chip chip-orange">AM</span><span class="chip chip-green">PM</span>将「A」「M」（「P」「M」）上下重叠成1个字符。竖排时，2个字母会横向并排显示。</div>
-      <div class="tip">在输入框中，AM显示为橙色，PM显示为黄绿色。这种颜色差异不会反映在打印中。连字按1个字符计算。「大字」模式和「单页」模式均可使用。</div>
+      <div class="tip">在输入框中，AM显示为橙色，PM显示为黄绿色。这种颜色差异不会反映在打印中。连字按1个字符计算。「大字」「单页」「超大字」模式均可使用。</div>
     </div>
   </section>
 
@@ -725,10 +751,20 @@
     <div class="container">
       <h2>超大字模式</h2>
       <p style="margin-bottom:12px;">将1个字符分割成多张A4打印，拼贴成巨大文字海报的模式。</p>
-      <div class="tip"><strong>分割张数</strong>：可选×2・×4・×8。×2为A4横向2张（上下排列），×4为A4纵向4张（2×2），×8为A4横向8张（纵4×横2）。</div>
-      <div class="tip">每个字符会生成所选张数的页面。用×4制作「受付」，即为4张×2字＝8页。</div>
-      <div class="tip"><strong>边框</strong>（PRO）仅绘制在外侧边缘，拼贴后外围只会出现1条边框。</div>
-      <div class="tip">排版方向<strong>仅支持横排</strong>（不支持竖排）。纸张方向会根据分割张数自动决定。文字颜色・背景颜色・空心字・更大的使用方式与「大字」模式相同。</div>
+      <div class="tip"><strong>分割张数</strong>：可选×2・×4・×8。成品大小为：×2＝A3，×4＝A2，×8＝A1尺寸的海报。</div>
+      <div class="tip"><strong>纸张方向</strong>：可选纵向（纵长海报）或横向（横长海报），在设置的字体下方切换。A4的排列方式如下表。
+        <div class="layout-table-wrap"><table class="layout-table">
+          <tr><th>分割张数</th><th>成品大小</th><th>纵向（纵长）</th><th>横向（横长）</th></tr>
+          <tr><td>×2</td><td>A3大小</td><td>横向A4上下排2张</td><td>纵向A4左右排2张</td></tr>
+          <tr><td>×4</td><td>A2大小</td><td>纵向A4 2×2</td><td>横向A4 2×2</td></tr>
+          <tr><td>×8</td><td>A1大小</td><td>横向A4 纵4×横2</td><td>纵向A4 纵2×横4</td></tr>
+        </table></div>
+      </div>
+      <div class="tip">每个字符会生成所选张数的页面。用×4制作「受付」，即为4张×2字＝8页。多个字符，横排时从左到右、竖排时从上到下拼贴。</div>
+      <div class="tip"><strong>排版方向</strong>：可选横排或竖排。竖排规则与「大字」模式相同（竖排字形，括号类以及「－」「＝」「＜」「＞」旋转90°，半角数字保持横向）。</div>
+      <div class="tip"><strong>连字</strong>（AM・PM）也可使用。竖排时，AM・PM的2个字母横向并排显示。</div>
+      <div class="tip"><strong>边框</strong>（PRO）会将所有文字拼贴后的整体围成1个边框。只绘制在外侧边缘，因此文字与文字的交界处不会出现边框。</div>
+      <div class="tip">文字颜色・背景颜色・空心字・更大（根据纸张方向，纵向沿纵方向、横向沿横方向放大45%）的使用方式与「大字」模式相同。</div>
     </div>
   </section>
 
@@ -874,8 +910,8 @@
   <section class="section" id="orientation-zh-hant">
     <div class="container">
       <h2>紙張方向與排版方向</h2>
-      <p style="margin-bottom:12px;">在「大字」模式下，可在設定的字型下方選擇「紙張方向」和「排版方向」。</p>
-      <div class="tip"><strong>紙張方向</strong>：可選縱向（A4直放）或橫向（A4橫放）。</div>
+      <p style="margin-bottom:12px;">在「大字」模式和「超大字」模式下，可在設定的字型下方選擇「紙張方向」和「排版方向」。</p>
+      <div class="tip"><strong>紙張方向</strong>：可選縱向（A4直放）或橫向（A4橫放）。在「超大字」模式下，則為成品海報的方向。</div>
       <div class="tip"><strong>排版方向</strong>：可選橫排或直排。選擇直排後，可以製作直排的告示。</div>
 
       <h3>直排規則</h3>
@@ -893,7 +929,7 @@
       <h2>合字（AM・PM）</h2>
       <p style="margin-bottom:12px;">將常用於營業時間的詞合成為1個字元。點選設定中的「合字」按鈕，即可在輸入欄的游標處插入。</p>
       <div class="tip"><span class="chip chip-orange">AM</span><span class="chip chip-green">PM</span>將「A」「M」（「P」「M」）上下重疊成1個字元。直排時，2個字母會橫向並排顯示。</div>
-      <div class="tip">在輸入欄中，AM顯示為橘色，PM顯示為黃綠色。這種顏色差異不會反映在列印中。合字以1個字元計算。「大字」模式和「單頁」模式均可使用。</div>
+      <div class="tip">在輸入欄中，AM顯示為橘色，PM顯示為黃綠色。這種顏色差異不會反映在列印中。合字以1個字元計算。「大字」「單頁」「超大字」模式均可使用。</div>
     </div>
   </section>
 
@@ -917,10 +953,20 @@
     <div class="container">
       <h2>超大字模式</h2>
       <p style="margin-bottom:12px;">將1個字元分割成多張A4列印，拼貼成巨大文字海報的模式。</p>
-      <div class="tip"><strong>分割張數</strong>：可選×2・×4・×8。×2為A4橫向2張（上下排列），×4為A4縱向4張（2×2），×8為A4橫向8張（縱4×橫2）。</div>
-      <div class="tip">每個字元會產生所選張數的頁面。用×4製作「受付」，即為4張×2字＝8頁。</div>
-      <div class="tip"><strong>邊框</strong>（PRO）僅繪製在外側邊緣，拼貼後外圍只會出現1條邊框。</div>
-      <div class="tip">排版方向<strong>僅支援橫排</strong>（不支援直排）。紙張方向會依分割張數自動決定。文字顏色・背景顏色・空心字・更大的使用方式與「大字」模式相同。</div>
+      <div class="tip"><strong>分割張數</strong>：可選×2・×4・×8。成品大小為：×2＝A3，×4＝A2，×8＝A1尺寸的海報。</div>
+      <div class="tip"><strong>紙張方向</strong>：可選縱向（縱長海報）或橫向（橫長海報），在設定的字型下方切換。A4的排列方式如下表。
+        <div class="layout-table-wrap"><table class="layout-table">
+          <tr><th>分割張數</th><th>成品大小</th><th>縱向（縱長）</th><th>橫向（橫長）</th></tr>
+          <tr><td>×2</td><td>A3大小</td><td>橫向A4上下排2張</td><td>縱向A4左右排2張</td></tr>
+          <tr><td>×4</td><td>A2大小</td><td>縱向A4 2×2</td><td>橫向A4 2×2</td></tr>
+          <tr><td>×8</td><td>A1大小</td><td>橫向A4 縱4×橫2</td><td>縱向A4 縱2×橫4</td></tr>
+        </table></div>
+      </div>
+      <div class="tip">每個字元會產生所選張數的頁面。用×4製作「受付」，即為4張×2字＝8頁。多個字元，橫排時從左到右、直排時從上到下拼貼。</div>
+      <div class="tip"><strong>排版方向</strong>：可選橫排或直排。直排規則與「大字」模式相同（直排字形，括號類以及「－」「＝」「＜」「＞」旋轉90°，半形數字保持橫向）。</div>
+      <div class="tip"><strong>合字</strong>（AM・PM）也可使用。直排時，AM・PM的2個字母橫向並排顯示。</div>
+      <div class="tip"><strong>邊框</strong>（PRO）會將所有文字拼貼後的整體圍成1個邊框。只繪製在外側邊緣，因此文字與文字的交界處不會出現邊框。</div>
+      <div class="tip">文字顏色・背景顏色・空心字・更大（依照紙張方向，縱向沿縱方向、橫向沿橫方向放大45%）的使用方式與「大字」模式相同。</div>
     </div>
   </section>
 
@@ -1066,8 +1112,8 @@
   <section class="section" id="orientation-ko">
     <div class="container">
       <h2>용지 방향과 텍스트 방향</h2>
-      <p style="margin-bottom:12px;">큰글씨 모드에서는 설정의 글꼴 아래에서 「용지 방향」과 「텍스트 방향」을 선택할 수 있습니다.</p>
-      <div class="tip"><strong>용지 방향</strong>：세로（A4 세로）／가로（A4 가로） 중에서 선택합니다.</div>
+      <p style="margin-bottom:12px;">큰글씨 모드와 초대형 모드에서는 설정의 글꼴 아래에서 「용지 방향」과 「텍스트 방향」을 선택할 수 있습니다.</p>
+      <div class="tip"><strong>용지 방향</strong>：세로（A4 세로）／가로（A4 가로） 중에서 선택합니다. 초대형 모드에서는 완성된 포스터의 방향이 됩니다.</div>
       <div class="tip"><strong>텍스트 방향</strong>：가로쓰기／세로쓰기 중에서 선택합니다. 세로쓰기로 하면 세로로 쓴 안내문을 만들 수 있습니다.</div>
 
       <h3>세로쓰기 규칙</h3>
@@ -1085,7 +1131,7 @@
       <h2>합자（AM・PM）</h2>
       <p style="margin-bottom:12px;">영업 시간 등에 자주 쓰는 말을 1글자로 합친 글자입니다. 설정의 「합자」 버튼을 누르면 입력창의 커서 위치에 들어갑니다.</p>
       <div class="tip"><span class="chip chip-orange">AM</span><span class="chip chip-green">PM</span>「A」「M」（「P」「M」）을 위아래로 겹친 1글자입니다. 세로쓰기에서는 두 글자를 가로로 나란히 표시합니다.</div>
-      <div class="tip">입력창에서는 AM이 주황색, PM이 연두색으로 표시됩니다. 이 색 차이는 인쇄에 반영되지 않습니다. 합자는 1글자로 계산합니다. 큰글씨 모드와 한장 모드 모두에서 사용할 수 있습니다.</div>
+      <div class="tip">입력창에서는 AM이 주황색, PM이 연두색으로 표시됩니다. 이 색 차이는 인쇄에 반영되지 않습니다. 합자는 1글자로 계산합니다. 큰글씨・한장・초대형 모드 모두에서 사용할 수 있습니다.</div>
     </div>
   </section>
 
@@ -1109,10 +1155,20 @@
     <div class="container">
       <h2>초대형 모드</h2>
       <p style="margin-bottom:12px;">한 글자를 여러 장의 A4로 나누어 인쇄하고, 붙여서 거대한 글자 포스터로 만드는 모드입니다.</p>
-      <div class="tip"><strong>분할 장수</strong>：×2・×4・×8 중에서 선택합니다. ×2는 A4 가로 방향 2장（위아래로 배치）, ×4는 A4 세로 방향 4장（2×2）, ×8은 A4 가로 방향 8장（세로 4×가로 2）입니다.</div>
-      <div class="tip">한 글자당 선택한 장수만큼의 페이지가 만들어집니다. 「안내」를 ×4로 만들면 4장×2글자＝8페이지입니다.</div>
-      <div class="tip"><strong>테두리</strong>（PRO）는 붙였을 때 바깥쪽에 테두리가 한 줄로 나타나도록, 바깥쪽 변에만 그려집니다.</div>
-      <div class="tip">텍스트 방향은 <strong>가로쓰기만</strong> 지원합니다（세로쓰기는 지원하지 않음）. 용지 방향은 분할 장수에 따라 자동으로 정해집니다. 글자 색상·배경 색상·외곽선·더 크게는 큰글씨 모드와 같은 방법으로 사용할 수 있습니다.</div>
+      <div class="tip"><strong>분할 장수</strong>：×2・×4・×8 중에서 선택합니다. 완성 크기는 ×2＝A3, ×4＝A2, ×8＝A1 크기의 포스터입니다.</div>
+      <div class="tip"><strong>용지 방향</strong>：세로（세로로 긴 포스터）／가로（가로로 긴 포스터） 중에서 선택합니다. 설정의 글꼴 아래에서 전환합니다. A4를 늘어놓는 방법은 아래 표와 같습니다.
+        <div class="layout-table-wrap"><table class="layout-table">
+          <tr><th>분할 장수</th><th>완성 크기</th><th>세로（세로로 긴）</th><th>가로（가로로 긴）</th></tr>
+          <tr><td>×2</td><td>A3 크기</td><td>가로 방향 A4를 위아래로 2장</td><td>세로 방향 A4를 좌우로 2장</td></tr>
+          <tr><td>×4</td><td>A2 크기</td><td>세로 방향 A4 2×2</td><td>가로 방향 A4 2×2</td></tr>
+          <tr><td>×8</td><td>A1 크기</td><td>가로 방향 A4 세로 4×가로 2</td><td>세로 방향 A4 세로 2×가로 4</td></tr>
+        </table></div>
+      </div>
+      <div class="tip">한 글자당 선택한 장수만큼의 페이지가 만들어집니다. 「안내」를 ×4로 만들면 4장×2글자＝8페이지입니다. 여러 글자는 가로쓰기에서는 왼쪽에서 오른쪽으로, 세로쓰기에서는 위에서 아래로 붙입니다.</div>
+      <div class="tip"><strong>텍스트 방향</strong>：가로쓰기／세로쓰기 중에서 선택합니다. 세로쓰기 규칙은 큰글씨 모드와 같습니다（세로쓰기 글자 모양, 괄호류와 「－」「＝」「＜」「＞」는 90° 회전, 반각 숫자는 가로 방향 그대로）.</div>
+      <div class="tip"><strong>합자</strong>（AM・PM）도 사용할 수 있습니다. 세로쓰기의 AM・PM은 두 글자를 가로로 나란히 표시합니다.</div>
+      <div class="tip"><strong>테두리</strong>（PRO）는 모든 글자를 붙인 전체를 한 줄의 테두리로 감쌉니다. 바깥쪽 변에만 그려지므로 글자와 글자 사이에는 테두리가 나타나지 않습니다.</div>
+      <div class="tip">글자 색상・배경 색상・외곽선・더 크게（용지 방향에 맞춰 세로 방향이면 세로로, 가로 방향이면 가로로 45%）는 큰글씨 모드와 같은 방법으로 사용할 수 있습니다.</div>
     </div>
   </section>
 

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taxnote CSV → マルセイ会計 変換ツール</title>
+<style>
+  :root {
+    --blue:#2E6FD9; --blue-dark:#1A4A9A; --blue-pale:#E8F0FB;
+    --gray-bg:#F6F7F9; --gray-line:#E2E6ED; --text:#1A1A2E;
+    --muted:#6B7280; --green:#16A34A; --orange:#EA580C; --red:#DC2626;
+    --mono:"Fira Code","Courier New",monospace;
+    --sans:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--sans);font-size:14px;color:var(--text);background:var(--gray-bg);}
+  .app{max-width:980px;margin:0 auto;padding:32px 20px 80px;}
+  h1{font-size:22px;font-weight:700;color:var(--blue-dark);margin-bottom:4px;}
+  .subtitle{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+  .stepper{display:flex;gap:0;margin-bottom:28px;}
+  .step{flex:1;text-align:center;padding:10px 4px;font-size:11px;font-weight:600;color:var(--muted);border-bottom:3px solid var(--gray-line);transition:all .2s;}
+  .step .num{display:block;font-size:17px;margin-bottom:2px;}
+  .step.active{color:var(--blue);border-bottom-color:var(--blue);}
+  .step.done{color:var(--green);border-bottom-color:var(--green);}
+  .stepper-wrap{position:sticky;top:0;background:var(--gray-bg);padding:14px 0 6px;z-index:10;}
+
+  .panel{background:#fff;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .panel-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--blue-dark);}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+  .btn:hover{opacity:.85;} .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-success{background:var(--green);color:#fff;}
+  .btn-outline{background:#fff;color:var(--blue);border:2px solid var(--blue);}
+
+  #dropzone{border:2px dashed var(--gray-line);border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;color:var(--muted);}
+  #dropzone:hover,#dropzone.drag{border-color:var(--blue);background:var(--blue-pale);}
+  #dropzone .icon{font-size:36px;margin-bottom:8px;}
+  #dropzone input{display:none;}
+
+  table.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+  table.tbl th{background:var(--blue);color:#fff;padding:8px 10px;text-align:left;font-size:12px;font-weight:600;}
+  table.tbl td{padding:6px 10px;border-bottom:1px solid var(--gray-line);vertical-align:middle;}
+  table.tbl tr:nth-child(even) td{background:var(--gray-bg);}
+  table.tbl tr.warn td{background:#FEF3C7;}
+
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+  .badge-ok{background:#DCFCE7;color:var(--green);}
+  .badge-warn{background:#FEF3C7;color:#B45309;}
+  .badge-skip{background:#F3F4F6;color:var(--muted);}
+
+  select.map-sel,select.year-sel{font-family:var(--sans);font-size:13px;padding:4px 7px;border:1px solid var(--gray-line);border-radius:6px;background:#fff;width:100%;max-width:280px;}
+  select.map-sel.unset{border-color:var(--orange);background:#FFF7ED;}
+  select.year-sel{max-width:200px;}
+
+  #json-output{font-family:var(--mono);font-size:11px;line-height:1.6;white-space:pre;overflow-x:auto;background:#1E2130;color:#CDD6F4;border-radius:8px;padding:16px;max-height:360px;overflow-y:auto;}
+
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  .stat-box{flex:1;min-width:110px;border-radius:8px;padding:12px 16px;text-align:center;}
+  .stat-box .n{font-size:24px;font-weight:700;} .stat-box .l{font-size:11px;margin-top:2px;}
+  .box-blue{background:var(--blue-pale);} .box-blue .n,.box-blue .l{color:var(--blue);}
+  .box-green{background:#F0FDF4;} .box-green .n,.box-green .l{color:var(--green);}
+  .box-warn{background:#FFFBEB;} .box-warn .n,.box-warn .l{color:#B45309;}
+
+  .hidden{display:none;}
+  .notice{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7;}
+  .notice b{color:var(--text);}
+  .hint{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.7;}
+  .section-head{font-size:13px;font-weight:700;color:var(--blue-dark);margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--gray-line);}
+  .btn-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+  .info-box{background:#FFF7ED;border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:12px 16px;font-size:12px;line-height:1.8;margin:16px 0;}
+  .info-box b{color:#9A3412;}
+  .year-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .year-row label{font-size:13px;font-weight:700;}
+  table.skip-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+  table.skip-tbl td,table.skip-tbl th{padding:5px 8px;border-bottom:1px solid var(--gray-line);text-align:left;}
+  table.skip-tbl th{color:var(--muted);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Taxnote CSV → マルセイ会計 変換ツール</h1>
+  <p class="subtitle">Taxnoteの仕訳CSVをマルセイ会計のインポートJSON（コピー&amp;ペースト用）に変換します。<br>補助科目・税区分つきのCSVに対応しています。</p>
+
+  <div class="stepper-wrap">
+    <div class="stepper">
+      <div class="step active" id="step1"><span class="num">①</span>CSV読み込み</div>
+      <div class="step"        id="step2"><span class="num">②</span>科目と年の確認</div>
+      <div class="step"        id="step3"><span class="num">③</span>銀行の補助科目</div>
+      <div class="step"        id="step4"><span class="num">④</span>JSONをコピー</div>
+    </div>
+  </div>
+
+  <!-- ① CSV読み込み -->
+  <div id="panel-step1" class="panel">
+    <div class="panel-title">Taxnoteの仕訳CSVを選択</div>
+    <div id="dropzone">
+      <div class="icon">📂</div>
+      <p>ここにファイルをドロップ<br>またはクリックして選択</p>
+      <input type="file" id="file-input" accept=".csv,.txt">
+    </div>
+    <p class="notice">
+      <b>TaxnoteのCSV出力設定で「補助科目・税区分を出力」を有効にしてCSVを出力してください。</b><br>
+      対応形式：Taxnoteの仕訳CSV（列：日付・借方勘定・借方補助科目・借方税区分・借方金額・貸方勘定・貸方補助科目・貸方税区分・貸方金額・備考）<br>
+      UTF-8・Shift-JIS 両対応。ファイルはブラウザ内のみで処理され、外部に送信されません。<br>
+      ※ 補助科目は銀行（口座タグ）・得意先・摘要に、売上高・費用の「8%」「10%」は税区分に振り分けます。
+    </p>
+  </div>
+
+  <!-- ② 科目と年の確認 -->
+  <div id="panel-step2" class="panel hidden">
+    <div class="panel-title">科目と年の確認</div>
+
+    <div class="section-head">📅 取り込む年</div>
+    <div class="year-row">
+      <label for="year-select">取り込む年</label>
+      <select id="year-select" class="year-sel"></select>
+    </div>
+    <p class="hint">
+      マルセイ会計の<b>処理年度と同じ年</b>を選んでください。年が違うと、1件も取り込めません。<br>
+      複数の年のデータが入っている場合は、年ごとに変換してください。
+    </p>
+
+    <div class="section-head">🗂 科目マッピング</div>
+    <p class="hint">Taxnote側の科目名をマルセイ会計の科目に対応付けてください。スキップした科目を含む仕訳は除外されます。</p>
+    <table class="tbl" id="mapping-table">
+      <thead><tr>
+        <th style="width:30%">Taxnote側の科目名</th>
+        <th style="width:10%">件数</th>
+        <th style="width:13%">状態</th>
+        <th>マルセイ会計の科目</th>
+      </tr></thead>
+      <tbody id="mapping-body"></tbody>
+    </table>
+
+    <div class="info-box" id="info-opening" style="display:none">
+      <b>「初期残高」を含む仕訳があります。</b><br>
+      「元入金」への通常の仕訳として取り込みます。マルセイ会計の「初年度設定」で開始残高を入力済みの場合は、二重にならないよう、その仕訳をスキップするか、取り込み後に削除してください。
+    </div>
+    <div class="info-box" id="info-card" style="display:none">
+      <b>カードの科目（例：仕事用カード）は「未払金」に対応づけました。</b><br>
+      カードの引き落としは、取り込み後に「未払金／普通預金」の仕訳で記帳してください。
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-next2">次へ →</button>
+      <button class="btn btn-outline"  id="btn-back1">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- ③ 銀行の補助科目・得意先 -->
+  <div id="panel-step3" class="panel hidden">
+    <div class="panel-title">銀行の補助科目・得意先の確認</div>
+
+    <div id="section-bank" class="hidden">
+      <div class="section-head">🏦 金融機関タグ（a〜z）</div>
+      <p class="hint">
+        普通預金・定期預金・当座預金の補助科目（銀行名・支店名など）を、マルセイ会計の金融機関タグに対応付けます。<br>
+        空欄のままにすると、その補助科目名は仕訳の摘要に入ります。
+      </p>
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:35%">Taxnoteの補助科目名</th>
+          <th style="width:25%">対象科目</th>
+          <th style="width:12%">件数</th>
+          <th>bankタグ（a〜z）</th>
+        </tr></thead>
+        <tbody id="bank-body"></tbody>
+      </table>
+    </div>
+
+    <div id="section-partner" class="hidden">
+      <div class="section-head">🤝 得意先</div>
+      <p class="hint">
+        売掛金・買掛金・仕入高の補助科目名は、そのまま得意先名として取り込みます。<br>
+        マルセイ会計側で、同じ名前の得意先を登録しておくと、得意先元帳で正しく集計されます。
+      </p>
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:45%">得意先名</th>
+          <th style="width:35%">対象科目</th>
+          <th>件数</th>
+        </tr></thead>
+        <tbody id="partner-body"></tbody>
+      </table>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-convert">変換する →</button>
+      <button class="btn btn-outline"  id="btn-back2">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- ④ JSON出力 -->
+  <div id="panel-step4" class="panel hidden">
+    <div class="panel-title">変換結果</div>
+    <div class="stats" id="stats"></div>
+    <div id="skip-detail"></div>
+    <button class="btn btn-success" id="btn-copy" style="margin:16px 0">📋 JSONをコピー</button>
+    <pre id="json-output"></pre>
+    <p class="notice" style="margin-top:16px">
+      <b>マルセイ会計へのインポート手順：</b><br>
+      メニュー「インポート」→「マルセイシリーズの標準インポート形式（JSON）を貼り付け」に上記JSONを貼り付け →「読み取って確認」<br><br>
+      <b>注意事項：</b><br>
+      ・マルセイ会計の<b>処理年度と、JSONの年が同じ</b>であることを確認してください。違うと取り込めません。<br>
+      ・税区分は、売上高・費用に「8%」「10%」の記載があった仕訳だけに設定します。金額は税込として、消費税を割り戻して計算しています。インボイスの有無は設定されないので、必要なら取り込み後に修正してください。<br>
+      ・補助科目の費用科目コードや、按分率は設定されません。必要なものは、取り込み後に設定してください。<br>
+      ・補助科目・税区分で、振り分け先のない文字は、仕訳の摘要に入ります（補助科目、税区分、備考の順）。摘要は32文字までです。<br>
+      ・マルセイ会計側に、重複する仕訳の確認機能があります。同じファイルを2回取り込まないようにしてください。
+    </p>
+    <div style="margin-top:16px">
+      <button class="btn btn-outline" id="btn-restart">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// CORE（画面に依存しない処理。テストのため分離）
+// ================================================================
+// ===== CORE START =====
+const MAR = {
+  "100":"現金","110":"普通預金","111":"当座預金","112":"定期預金",
+  "116":"有価証券","117":"貸付金","118":"貸倒引当金",
+  "120":"売掛金","121":"受取手形","122":"クレジット売掛金",
+  "130":"未収金","140":"仮払金","141":"仮払費用",
+  "150":"前払金","151":"前払費用","152":"リサイクル預託金",
+  "160":"繰越商品","161":"繰越資産","162":"貯蔵品",
+  "170":"車両運搬具","171":"建物","172":"建物付属設備",
+  "173":"機械装置","174":"土地","180":"備品","181":"一括償却資産",
+  "200":"元入金","210":"事業主借","220":"事業主貸",
+  "300":"買掛金","301":"支払手形","310":"預り金",
+  "320":"仮受金","330":"前受金","340":"未払金","346":"借入金",
+  "400":"売上高","410":"雑収入","420":"売上値引","421":"固定資産売却益",
+  "500":"仕入高","510":"外注費","520":"業務委託費",
+  "530":"梱包運賃","540":"材料費","550":"棚卸減耗費","560":"商品評価損",
+  "600":"地代家賃","610":"水道光熱費","620":"通信費",
+  "630":"車両費","640":"リースレンタル料","650":"保険料",
+  "700":"消耗品費","710":"旅費交通費","720":"会議費",
+  "730":"接待交際費","740":"広告宣伝費","750":"支払手数料",
+  "760":"修繕費","770":"給料賃金","771":"専従者給与",
+  "780":"福利厚生費","790":"法定福利費",
+  "800":"租税公課","810":"支払利息","820":"減価償却費",
+  "830":"繰延資産償却","831":"固定資産売却損","832":"固定資産除却損",
+  "840":"新聞図書費","850":"教育研修費","851":"研究開発費",
+  "860":"諸会費","870":"雑損失","871":"貸倒損失金",
+  "880":"控除対象外消費税","890":"雑費",
+  "900":"消費税等","910":"仮払消費税","920":"仮受消費税","990":"現金過不足"
+};
+
+// Taxnoteの科目名 → マルセイ会計の科目コード
+const AUTO_MAP = {
+  "現金":"100","普通預金":"110","当座預金":"111","定期預金":"112",
+  "有価証券":"116","貸付金":"117","貸倒引当金":"118",
+  "売掛金":"120","受取手形":"121","未収入金":"130","未収金":"130",
+  "仮払金":"140","立替金":"140","前払金":"150","前払費用":"151",
+  "建物":"171","建物附属設備":"172","建物付属設備":"172","機械装置":"173",
+  "車両運搬具":"170","工具器具備品":"180","備品":"180","土地":"174","一括償却資産":"181",
+  "買掛金":"300","支払手形":"301","預り金":"310","仮受金":"320","前受金":"330",
+  "未払金":"340","借入金":"346",
+  "事業主借":"210","事業主貸":"220","元入金":"200","初期残高":"200",
+  "売上高":"400","雑収入":"410","受取利息":"410","売上値引":"420",
+  "仕入高":"500","外注費":"510","外注工賃":"510","業務委託費":"520",
+  "荷造運賃":"530","材料費":"540",
+  "地代家賃":"600","水道光熱費":"610","通信費":"620","車両費":"630",
+  "リース料":"640","リースレンタル料":"640","損害保険料":"650","保険料":"650",
+  "消耗品費":"700","消耗品":"700","旅費交通費":"710","会議費":"720","接待交際費":"730",
+  "広告宣伝費":"740","支払手数料":"750","修繕費":"760","給料賃金":"770",
+  "専従者給与":"771","福利厚生費":"780","法定福利費":"790",
+  "租税公課":"800","利子割引料":"810","支払利息":"810","減価償却費":"820",
+  "新聞図書費":"840","教育研修費":"850","諸会費":"860",
+  "貸倒金":"871","貸倒損失":"871","雑損失":"870","雑費":"890","現金過不足":"990"
+};
+
+const BANK_CODES=new Set(["110","111","112"]);        // 銀行科目: 補助科目 → 金融機関タグ
+const PARTNER_CODES=new Set(["120","300","500"]);     // 信用科目: 補助科目 → 得意先名
+// 売上高・費用（税区分を読み取る対象）
+function isPL(code){ const f=code.charAt(0); return f==="4"||f==="5"||f==="6"||f==="7"||f==="8"; }
+
+// 「勘定科目名@補助科目名¥税区分名」を分解する（全角の＠・￥、バックスラッシュにも対応）
+function parseAccountCell(raw){
+  let s=(raw||"").trim(), tax="", sub="";
+  const y=s.search(/[¥￥\\]/);
+  if(y>=0){ tax=s.slice(y+1).trim(); s=s.slice(0,y); }
+  const at=s.search(/[@＠]/);
+  if(at>=0){ sub=s.slice(at+1).trim(); s=s.slice(0,at); }
+  return {name:s.trim(), sub, tax};
+}
+
+// 税区分名から税区分を読み取る（8%・10%のみ。それ以外は null）
+function parseTaxLabel(t){
+  const m=(t||"").match(/(\d+)\s*[%％]/);
+  if(!m) return null;
+  if(m[1]==="8")  return {taxType:"8%", taxRate:0.08};
+  if(m[1]==="10") return {taxType:"10%",taxRate:0.1};
+  return null;
+}
+
+// 科目名からコードを推定（一覧になければ、名前に「カード」を含むものは未払金）
+function guessCode(name){
+  if (Object.prototype.hasOwnProperty.call(AUTO_MAP, name)) return AUTO_MAP[name];
+  if (/カード/.test(name)) return "340";
+  return null;
+}
+
+// CSVを行ごとに分解（引用符内のカンマ・改行・""に対応）。line は元ファイルの行番号
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", inQ=false, line=1, startLine=1;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; }
+      else { if(c==='\n') line++; cur+=c; }
+    } else {
+      if(c==='"') inQ=true;
+      else if(c===','){ row.push(cur); cur=""; }
+      else if(c==='\r'){ /* 読み飛ばす */ }
+      else if(c==='\n'){ row.push(cur); rows.push({cells:row,line:startLine}); row=[]; cur=""; line++; startLine=line; }
+      else cur+=c;
+    }
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push({cells:row,line:startLine}); }
+  return rows.filter(r=>!(r.cells.length===1 && r.cells[0].trim()===""));
+}
+
+const HEADER_ALIASES={
+  date:["日付","取引日","日時"],
+  debitName:["借方勘定","借方科目","借方勘定科目"],
+  debitSub:["借方補助科目","借方補助"],
+  debitTax:["借方税区分","借方税"],
+  debitAmt:["借方金額"],
+  creditName:["貸方勘定","貸方科目","貸方勘定科目"],
+  creditSub:["貸方補助科目","貸方補助"],
+  creditTax:["貸方税区分","貸方税"],
+  creditAmt:["貸方金額"],
+  memo:["備考","摘要","メモ","内容"]
+};
+
+function findCol(headers, aliases){
+  for(const a of aliases){ const i=headers.indexOf(a); if(i>=0) return i; }
+  return -1;
+}
+
+function parseDate(s){
+  s=(s||"").trim();
+  const m=s.match(/^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?$/);
+  if(!m) return null;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d) return null;
+  return {y,m:mo,d};
+}
+
+function parseAmount(s){
+  const t=(s||"").replace(/[,，\s¥￥円]/g,"");
+  if(!/^-?\d+$/.test(t)) return NaN;
+  return parseInt(t,10);
+}
+
+// TaxnoteのCSVを読み取る。戻り値: { rows, invalid, missing }
+//  rows    : 変換対象の行
+//  invalid : 読み取れなかった行（理由つき）
+//  missing : 見つからなかった必須の列名（あれば変換できない）
+function parseTaxnoteCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  const all=parseCSV(text);
+  const result={rows:[],invalid:[],missing:[]};
+  if(!all.length){ result.missing=["（ファイルが空です）"]; return result; }
+
+  const headers=all[0].cells.map(h=>h.trim());
+  const col={};
+  for(const k of Object.keys(HEADER_ALIASES)) col[k]=findCol(headers,HEADER_ALIASES[k]);
+  const required={date:"日付",debitName:"借方勘定",debitAmt:"借方金額",creditName:"貸方勘定",creditAmt:"貸方金額"};
+  for(const k of Object.keys(required)) if(col[k]<0) result.missing.push(required[k]);
+  if(result.missing.length) return result;
+
+  const get=(cells,i)=>(i>=0&&i<cells.length)?cells[i].trim():"";
+  for(const r of all.slice(1)){
+    const c=r.cells;
+    const dateStr=get(c,col.date);
+    // 補助科目・税区分は専用の列から読む（列がない・空のときは、科目名の「@補助科目¥税区分」を読む）
+    const debit=parseAccountCell(get(c,col.debitName)), credit=parseAccountCell(get(c,col.creditName));
+    debit.sub=get(c,col.debitSub)||debit.sub;    debit.tax=get(c,col.debitTax)||debit.tax;
+    credit.sub=get(c,col.creditSub)||credit.sub; credit.tax=get(c,col.creditTax)||credit.tax;
+    const debitName=debit.name, creditName=credit.name;
+    const debitAmt=parseAmount(get(c,col.debitAmt)), creditAmt=parseAmount(get(c,col.creditAmt));
+    const memo=get(c,col.memo);
+    const preview=c.join(",").slice(0,60);
+    const date=parseDate(dateStr);
+    if(!date){ result.invalid.push({line:r.line,reason:"日付を読み取れません",text:preview}); continue; }
+    if(!debitName||!creditName){ result.invalid.push({line:r.line,reason:"科目名が空です",text:preview}); continue; }
+    if(!Number.isFinite(debitAmt)||!Number.isFinite(creditAmt)){ result.invalid.push({line:r.line,reason:"金額を読み取れません",text:preview}); continue; }
+    if(debitAmt<=0||creditAmt<=0){ result.invalid.push({line:r.line,reason:"金額が0以下です",text:preview}); continue; }
+    if(debitAmt!==creditAmt){ result.invalid.push({line:r.line,reason:"借方と貸方の金額が違います（複合仕訳は未対応）",text:preview}); continue; }
+    result.rows.push({line:r.line,y:date.y,m:date.m,d:date.d,debit,credit,amount:debitAmt,memo});
+  }
+  return result;
+}
+
+// 銀行・得意先の補助科目の一覧（取り込む年・スキップしていない仕訳のみ）
+function listSubAccounts(rows, mapping, year){
+  const bank={}, partner={};
+  for(const r of rows){
+    if(r.y!==year) continue;
+    const dc=mapping[r.debit.name]||"SKIP", cc=mapping[r.credit.name]||"SKIP";
+    if(dc==="SKIP"||cc==="SKIP") continue;
+    for(const [side,code] of [[r.debit,dc],[r.credit,cc]]){
+      if(!side.sub) continue;
+      const box=BANK_CODES.has(code)?bank:PARTNER_CODES.has(code)?partner:null;
+      if(!box) continue;
+      const e=box[side.sub]||(box[side.sub]={sub:side.sub,parents:[],count:0});
+      if(!e.parents.includes(side.name)) e.parents.push(side.name);
+      e.count++;
+    }
+  }
+  return {bank:Object.values(bank), partner:Object.values(partner)};
+}
+
+// 変換。mapping は { 科目名: コード | "SKIP" }、year は取り込む年、bankTags は { 補助科目名: a〜z }
+//  ・銀行科目の補助科目 → 金融機関タグ（タグ未入力なら摘要へ）
+//  ・信用科目（売掛金・買掛金・仕入高）の補助科目 → 得意先名
+//  ・売上高・費用の「8%」「10%」→ 税区分（金額は税込として割り戻す）
+//  ・上記以外の補助科目・税区分 → 摘要（補助科目、税区分、備考の順・32文字まで）
+function buildJournals(rows, mapping, year, bankTags){
+  bankTags=bankTags||{};
+  const journals=[]; const skippedAccounts=[];
+  const stats={total:rows.length,converted:0,skipYear:0,skipAccount:0,truncated:0,taxed:0};
+  for(const r of rows){
+    if(r.y!==year){ stats.skipYear++; continue; }
+    const debitCode=mapping[r.debit.name]||"SKIP", creditCode=mapping[r.credit.name]||"SKIP";
+    if(debitCode==="SKIP"||creditCode==="SKIP"){
+      stats.skipAccount++; skippedAccounts.push({line:r.line,reason:"スキップした科目を含みます",text:`${r.debit.name} / ${r.credit.name}　${r.amount}円`});
+      continue;
+    }
+    const dateISO=`${r.y}-${String(r.m).padStart(2,"0")}-${String(r.d).padStart(2,"0")}T00:00:00.000+09:00`;
+    const df=debitCode.charAt(0), cf=creditCode.charAt(0);
+    let transactionType="";
+    if(cf==="4") transactionType="income";
+    else if(["5","6","7","8"].includes(df)) transactionType="expense";
+
+    const bank={debit:"",credit:""}, partner={debit:"",credit:""};
+    const subParts=[], taxParts=[]; let taxInfo=null;
+    for(const [key,side,code] of [["debit",r.debit,debitCode],["credit",r.credit,creditCode]]){
+      if(side.sub){
+        if(BANK_CODES.has(code)){
+          const t=bankTags[side.sub]||"";
+          if(/^[a-z]$/.test(t)) bank[key]=t; else subParts.push(side.sub);
+        } else if(PARTNER_CODES.has(code)){
+          partner[key]=side.sub;
+        } else subParts.push(side.sub);
+      }
+      if(side.tax){
+        const ti=isPL(code)?parseTaxLabel(side.tax):null;
+        if(ti){ if(!taxInfo||ti.taxRate>taxInfo.taxRate) taxInfo=ti; }
+        else taxParts.push(side.tax);
+      }
+    }
+
+    let netAmount=r.amount, taxAmount=0, taxRate=0, taxType="";
+    if(taxInfo){
+      taxRate=taxInfo.taxRate; taxType=taxInfo.taxType;
+      // 割戻し（切捨て）。小数の割り算は誤差が出る（1100÷1.1=999.99…）ため、整数だけで計算する
+      netAmount=Math.floor(r.amount*100/(100+Math.round(taxRate*100)));
+      taxAmount=r.amount-netAmount;
+      stats.taxed++;
+    }
+
+    const parts=[...new Set([...subParts,...taxParts])];
+    const chars=Array.from([...parts,r.memo].filter(Boolean).join(" "));
+    if(chars.length>32) stats.truncated++;
+    const summary=chars.slice(0,32).join("");
+
+    journals.push({
+      date:dateISO, transactionType,
+      debitAccountCode:debitCode, debitAccountName:MAR[debitCode]||"",
+      creditAccountCode:creditCode, creditAccountName:MAR[creditCode]||"",
+      originalTotalAmount:r.amount, totalAmount:r.amount, netAmount, taxAmount,
+      taxRate, taxType,
+      apportionmentRate:1,
+      summary,
+      debitBankTag:bank.debit, creditBankTag:bank.credit,
+      debitPartner:partner.debit, creditPartner:partner.credit,
+      debitSubAccount:"", creditSubAccount:"",
+      isFiscalAdjustment:false, isSystemGenerated:false
+    });
+    stats.converted++;
+  }
+  const output={version:"1.0",source:"taxnote_csv",processingYear:year,journals};
+  return {output,stats,skippedAccounts};
+}
+// ===== CORE END =====
+
+// ================================================================
+// 画面
+// ================================================================
+let parsed=null;          // parseTaxnoteCSV の結果
+let accountNames=[];      // 出現した科目名
+let accountCounts={};     // 科目名 → 件数
+let mapping={};           // 科目名 → コード | "SKIP"
+let bankTags={};          // 銀行の補助科目名 → a〜z
+let jsonStr="";
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// UTF-8を優先して読み、読めなければShift-JISで読む（Taxnoteの標準はShift-JIS）
+async function readFileAsText(file){
+  const buf=await file.arrayBuffer();
+  try{ return new TextDecoder("utf-8",{fatal:true}).decode(buf); }
+  catch(e){ return new TextDecoder("shift-jis").decode(buf); }
+}
+
+const dropzone=document.getElementById("dropzone");
+const fileInput=document.getElementById("file-input");
+dropzone.addEventListener("click",()=>fileInput.click());
+dropzone.addEventListener("dragover",e=>{e.preventDefault();dropzone.classList.add("drag");});
+dropzone.addEventListener("dragleave",()=>dropzone.classList.remove("drag"));
+dropzone.addEventListener("drop",e=>{e.preventDefault();dropzone.classList.remove("drag");handleFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener("change",e=>handleFile(e.target.files[0]));
+
+async function handleFile(file){
+  if(!file) return;
+  const text=await readFileAsText(file);
+  const result=parseTaxnoteCSV(text);
+  if(result.missing.length){
+    alert("このCSVはTaxnoteの仕訳CSVとして読み取れませんでした。\n見つからない列：" + result.missing.join("、") + "\n（1行目に「日付・借方勘定・借方金額・貸方勘定・貸方金額」の見出しが必要です）");
+    return;
+  }
+  if(!result.rows.length){
+    alert("変換できる仕訳が見つかりませんでした。" + (result.invalid.length?`\n（読み取れなかった行：${result.invalid.length}件）`:""));
+    return;
+  }
+  parsed=result;
+  accountCounts={}; mapping={}; bankTags={};
+  for(const r of parsed.rows){
+    accountCounts[r.debit.name]=(accountCounts[r.debit.name]||0)+1;
+    accountCounts[r.credit.name]=(accountCounts[r.credit.name]||0)+1;
+  }
+  accountNames=Object.keys(accountCounts).sort((a,b)=>accountCounts[b]-accountCounts[a]||a.localeCompare(b,"ja"));
+  buildYearSelect();
+  buildMappingTable();
+  goStep(2);
+}
+
+function buildYearSelect(){
+  const counts={};
+  for(const r of parsed.rows) counts[r.y]=(counts[r.y]||0)+1;
+  const years=Object.keys(counts).map(Number).sort((a,b)=>a-b);
+  const best=years.slice().sort((a,b)=>counts[b]-counts[a]||b-a)[0];
+  const sel=document.getElementById("year-select");
+  sel.innerHTML=years.map(y=>`<option value="${y}"${y===best?" selected":""}>${y}年（${counts[y]}件）</option>`).join("");
+}
+
+const marOptions=Object.entries(MAR).map(([c,n])=>`<option value="${c}">${c} ${n}</option>`).join("");
+
+function buildMappingTable(){
+  const tbody=document.getElementById("mapping-body"); tbody.innerHTML="";
+  let hasOpening=false, hasCard=false;
+  accountNames.forEach((name,i)=>{
+    const code=guessCode(name);
+    mapping[name]=code||"SKIP";
+    if(name==="初期残高") hasOpening=true;
+    if(code==="340" && !Object.prototype.hasOwnProperty.call(AUTO_MAP,name)) hasCard=true;
+    const tr=document.createElement("tr");
+    if(!code) tr.classList.add("warn");
+    tr.innerHTML=`
+      <td><strong>${esc(name)}</strong></td>
+      <td>${accountCounts[name]}件</td>
+      <td id="mb-${i}">${code?'<span class="badge badge-ok">自動</span>':'<span class="badge badge-warn">要確認</span>'}</td>
+      <td><select class="map-sel${code?'':' unset'}" data-i="${i}">
+        <option value="SKIP">── スキップ ──</option>${marOptions}
+      </select></td>`;
+    tbody.appendChild(tr);
+    const sel=tr.querySelector("select");
+    if(code) sel.value=code;
+    sel.addEventListener("change",()=>onMap(sel));
+  });
+  document.getElementById("info-opening").style.display=hasOpening?"block":"none";
+  document.getElementById("info-card").style.display=hasCard?"block":"none";
+}
+
+function onMap(sel){
+  const i=+sel.dataset.i, name=accountNames[i], v=sel.value;
+  mapping[name]=v;
+  const b=document.getElementById(`mb-${i}`), tr=sel.closest("tr");
+  if(v==="SKIP"){ sel.classList.add("unset"); b.innerHTML='<span class="badge badge-skip">スキップ</span>'; tr.classList.add("warn"); }
+  else { sel.classList.remove("unset"); b.innerHTML='<span class="badge badge-ok">✓</span>'; tr.classList.remove("warn"); }
+}
+
+function currentYear(){ return +document.getElementById("year-select").value; }
+
+document.getElementById("btn-back1").addEventListener("click",()=>goStep(1));
+document.getElementById("btn-next2").addEventListener("click",goNext);
+document.getElementById("btn-back2").addEventListener("click",()=>goStep(2));
+document.getElementById("btn-convert").addEventListener("click",convert);
+
+// 銀行・得意先の補助科目がなければ、③を飛ばして変換する
+function goNext(){
+  const subs=listSubAccounts(parsed.rows,mapping,currentYear());
+  if(!subs.bank.length && !subs.partner.length){ convert(); return; }
+  buildSubStep(subs);
+  goStep(3);
+}
+
+function buildSubStep(subs){
+  document.getElementById("section-bank").classList.toggle("hidden",!subs.bank.length);
+  document.getElementById("section-partner").classList.toggle("hidden",!subs.partner.length);
+
+  const bbody=document.getElementById("bank-body"); bbody.innerHTML="";
+  subs.bank.forEach((e,i)=>{
+    const cur=bankTags[e.sub]||"";
+    const ok=/^[a-z]$/.test(cur);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><strong>${esc(e.sub)}</strong></td><td>${esc(e.parents.join("・"))}</td><td>${e.count}件</td>
+      <td><input class="tag-input ${ok?"ok":"unset"}" type="text" maxlength="1" placeholder="a〜z" value="${esc(cur)}" data-i="${i}"></td>`;
+    bbody.appendChild(tr);
+    const inp=tr.querySelector("input");
+    inp.addEventListener("input",()=>{
+      const v=inp.value.trim();
+      bankTags[e.sub]=v;
+      const valid=/^[a-z]$/.test(v);
+      inp.classList.toggle("ok",valid); inp.classList.toggle("unset",!valid);
+    });
+  });
+
+  const pbody=document.getElementById("partner-body"); pbody.innerHTML="";
+  for(const e of subs.partner){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><strong>${esc(e.sub)}</strong></td><td>${esc(e.parents.join("・"))}</td><td>${e.count}件</td>`;
+    pbody.appendChild(tr);
+  }
+}
+
+function convert(){
+  const year=currentYear();
+  const {output,stats,skippedAccounts}=buildJournals(parsed.rows,mapping,year,bankTags);
+  if(!output.journals.length){
+    alert("変換できる仕訳がありません。取り込む年と、科目のマッピングを確認してください。");
+    goStep(2);
+    return;
+  }
+  jsonStr=JSON.stringify(output,null,2);
+  document.getElementById("json-output").textContent=jsonStr;
+
+  const invalidN=parsed.invalid.length;
+  document.getElementById("stats").innerHTML=`
+    <div class="stat-box box-blue"><div class="n">${stats.total+invalidN}</div><div class="l">CSVの仕訳行</div></div>
+    <div class="stat-box box-green"><div class="n">${stats.converted}</div><div class="l">変換済み（${year}年）</div></div>
+    <div class="stat-box box-blue"><div class="n">${stats.taxed}</div><div class="l">税区分を設定</div></div>
+    <div class="stat-box box-warn"><div class="n">${stats.skipAccount}</div><div class="l">スキップ（科目）</div></div>
+    <div class="stat-box box-warn"><div class="n">${stats.skipYear}</div><div class="l">対象外（他の年）</div></div>
+    <div class="stat-box box-warn"><div class="n">${invalidN}</div><div class="l">読み取れない行</div></div>`;
+
+  const items=[...parsed.invalid,...skippedAccounts];
+  let html="";
+  if(stats.truncated>0) html+=`<p class="hint">摘要が32文字を超える${stats.truncated}件は、32文字に短縮しました。</p>`;
+  if(items.length){
+    const shown=items.slice(0,20);
+    html+=`<p class="hint" style="margin-top:12px">変換しなかった行（先頭${shown.length}件／全${items.length}件）</p>
+      <table class="skip-tbl"><tr><th style="width:60px">行</th><th style="width:34%">理由</th><th>内容</th></tr>
+      ${shown.map(it=>`<tr><td>${it.line}</td><td>${esc(it.reason)}</td><td>${esc(it.text)}</td></tr>`).join("")}</table>`;
+  }
+  document.getElementById("skip-detail").innerHTML=html;
+  goStep(4);
+}
+
+document.getElementById("btn-copy").addEventListener("click",()=>{
+  const done=()=>{
+    const btn=document.getElementById("btn-copy");
+    btn.textContent="✅ コピーしました！";
+    setTimeout(()=>btn.innerHTML="📋 JSONをコピー",2000);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(jsonStr).then(done,()=>fallbackCopy(done));
+  } else fallbackCopy(done);
+});
+function fallbackCopy(done){
+  const ta=document.createElement("textarea");
+  ta.value=jsonStr; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ alert("コピーできませんでした。表示されたJSONを選択してコピーしてください。"); }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("btn-restart").addEventListener("click",()=>{
+  parsed=null; accountNames=[]; accountCounts={}; mapping={}; bankTags={}; jsonStr="";
+  document.getElementById("file-input").value="";
+  goStep(1);
+});
+
+function goStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById(`panel-step${i}`).classList.toggle("hidden",i!==n);
+    const el=document.getElementById(`step${i}`);
+    el.classList.remove("active","done");
+    if(i<n) el.classList.add("done");
+    else if(i===n) el.classList.add("active");
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
